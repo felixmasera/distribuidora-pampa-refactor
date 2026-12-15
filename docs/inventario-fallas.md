@@ -24,57 +24,62 @@ Diagnóstico del workflow `distribuidora-pampa-original.json`, recibido tal cual
 - **Qué pasa:** si algo falla después, el sistema muestra menos mercadería de la que hay. Se rechazan pedidos de productos que sí existen y se dispara reposición innecesaria. Es el síntoma que nombra la consigna.
 - **Cómo se corregirá:** mover el descuento a después de confirmar, y devolver el stock si el flujo falla (Paso 2).
 
-### 3. Tokens de Slack, OpenAI y facturación escritos dentro de los nodos
+### 3. Un pedido enviado dos veces se procesa dos veces
+- **Criticidad:** Crítica
+- **Dónde:** todo el flujo; no hay ningún control de pedido_id repetido.
+- **Qué pasa:** cada envío descuenta stock y registra una fila nueva. En producción puede significar dos remitos y dos entregas de mercadería. Pasa con un doble clic o un reintento por red lenta, y nadie recibe aviso.
+- **Evidencia:** prueba del 2026-12-15 enviando PED-TEST-001 dos veces. Lavandina bajó de 120 a 110 y pampa_pedidos_trucho quedó con dos filas idénticas, ambas "confirmado".
+- **Cómo se corregirá:** buscar el `pedido_id` en la tabla antes de procesar. Si ya existe, no se vuelve a descontar stock ni a registrar: se responde con el estado del pedido original y se deja registrado el intento duplicado para que Operaciones lo vea (Paso 2).
+
+### 4. Tokens de Slack, OpenAI y facturación escritos dentro de los nodos
 - **Criticidad:** Crítica (si fueran reales)
 - **Dónde:** nodos HTTP Request, campo `Authorization` (`authentication: none`).
 - **Qué pasa:** el repo es público y versionado en Git. Una clave subida queda en el historial aunque se borre después, y hay bots que escanean GitHub buscando claves. Daño posible: gasto en OpenAI, mensajes falsos en Slack, remitos falsos. En este material son ficticios (llevan `FAKE` y `demo`), y se dejan solo para documentar el original.
 - **Cómo se corregirá:** credenciales de n8n con permisos mínimos por servicio, ninguna clave en el workflow ni en el repo, y un `.env.example` con nombres sin valores (Paso 3). Si fueran reales, habría que revocarlas y rotarlas.
 
-### 4. El pedido queda con estado `confirmado` aunque no tenga remito
+### 5. El pedido queda con estado `confirmado` aunque no tenga remito
 - **Criticidad:** Alta
 - **Dónde:** `Registrar Pedido (Web/Ventas)`, que guarda el `estado` fijo en `confirmado`.
 - **Qué pasa:** la tabla dice una cosa y la realidad es otra. Un pedido sin remito aparece como confirmado, y quien mire el estado cree que está todo bien.
 - **Cómo se corregirá:** un estado que refleje el avance real, por ejemplo `registrado` hasta emitir el remito y recién ahí `confirmado` (Paso 2).
 
-### 5. Los pedidos inválidos o de un comercio inexistente mueren en silencio
+### 6. Los pedidos inválidos o de un comercio inexistente mueren en silencio
 - **Criticidad:** Alta
 - **Dónde:** salidas *false* de `Validar Campos Obligatorios` y `Validar Cantidad` (no están conectadas a nada), y `Buscar Comercio` cuando no encuentra resultado.
 - **Qué pasa:** un pedido sin campos, con cantidad 0 o de un comercio que no existe termina sin registro, sin respuesta y sin aviso. Es el "pedido perdido en silencio" de la consigna. Observado: con la tabla de comercios vacía, el flujo se cortó en `Buscar Comercio` sin ningún error.
 - **Cómo se corregirá:** un camino explícito para cada rechazo: registrar el motivo, responder al que envía y avisar a Operaciones (Pasos 2 y 4).
 
-### 6. Un aviso de Slack fallido figura como exitoso
+### 7. Un aviso de Slack fallido figura como exitoso
 - **Criticidad:** Alta
 - **Dónde:** `Avisar Deposito` y `Avisar Ventas` (Web/Ventas).
 - **Qué pasa:** Slack respondió con HTTP 200 y el cuerpo `error: invalid_auth`. n8n mira que la llamada HTTP funcione, no lo que contesta Slack, así que el nodo sale verde aunque el aviso no llegó. El depósito no se entera de los pedidos.
 - **Cómo se corregirá:** validar el campo `ok` de la respuesta y tratar `ok: false` como error (Paso 4).
 
-### 7. Los webhooks de entrada no tienen autenticación
+### 8. Los webhooks de entrada no tienen autenticación
 - **Criticidad:** Alta
 - **Dónde:** `Pedido Web` y `Pedido Casilla Ventas` (`authentication: none`).
 - **Qué pasa:** quien conozca la URL puede mandar pedidos falsos. El riesgo sube si el endpoint queda expuesto públicamente, por ejemplo con un túnel. Hace falta que alguien descubra la URL.
 - **Cómo se corregirá:** autenticación en el webhook (header o credencial) y validación de origen (Paso 3).
 
-### 8. El webhook responde con un eco y no con el resultado del pedido
+### 9. El webhook responde con un eco y no con el resultado del pedido
 - **Criticidad:** Media
 - **Dónde:** `Pedido Web` y `Pedido Casilla Ventas` (`responseMode: onReceived`).
 - **Qué pasa:** el que envía el pedido recibe lo que mandó, sin saber si se procesó. Con el formulario que reintenta, esto alimenta los duplicados. Además, el eco devuelve los headers y la URL del webhook.
 - **Cómo se corregirá:** responder con un resultado explícito (aceptado, rechazado o en revisión) y sin datos internos (Pasos 2 y 4).
 
-### 9. La misma lógica está copiada en dos canales
+### 10. La misma lógica está copiada en dos canales
 - **Criticidad:** Media
 - **Dónde:** todo el flujo, en el Canal Web y en el Canal Ventas.
 - **Qué pasa:** cada arreglo hay que hacerlo dos veces y es fácil que queden distintos. No rompe nada por sí sola, pero multiplica el costo de mantenimiento.
 - **Cómo se corregirá:** subflujos compartidos con una responsabilidad cada uno, llamados desde ambos canales (Paso 2).
 
+
 ---
+
+
 
 ## Por verificar con pruebas (todavía no confirmado)
 
-
-
-### A. Pedidos duplicados cuando el formulario reenvía el mismo `pedido_id`
-- No hay control de idempotencia.
-- **Cómo se verifica:** enviar `PED-TEST-001` dos veces y comparar el stock y las filas.
 
 ### B. El texto de `observaciones` entra directo al modelo y la respuesta se guarda sin validar
 - Riesgo de prompt injection: la respuesta del modelo se escribe tal cual en `prioridad_ia`.
