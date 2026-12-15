@@ -1,6 +1,6 @@
 # Mapa del flujo original
 
-Workflow original de Distribuidora Pampa, canal Web. El canal Ventas es idéntico (ver falla 10 del inventario). Cada paso dice qué hace y qué pasa cuando falla o no pasa el control.
+Workflow original de Distribuidora Pampa, canal Web. El canal Ventas es idéntico (ver falla 11 del inventario). Cada paso dice qué hace y qué pasa cuando falla o no pasa el control.
 
 1. **Entra el pedido.** El webhook lo recibe y el nodo de normalizar lo deja con los campos ordenados (pedido_id, comercio_id, producto, observaciones). Si alguien tiene acceso a nuestra URL del webhook, puede generar pedidos falsos, descontar stock y generar gastos por IA.
 

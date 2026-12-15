@@ -61,34 +61,30 @@ Diagnóstico del workflow `distribuidora-pampa-original.json`, recibido tal cual
 - **Qué pasa:** quien conozca la URL puede mandar pedidos falsos. El riesgo sube si el endpoint queda expuesto públicamente, por ejemplo con un túnel. Hace falta que alguien descubra la URL.
 - **Cómo se corregirá:** autenticación en el webhook (header o credencial) y validación de origen (Paso 3).
 
-### 9. El webhook responde con un eco y no con el resultado del pedido
+### 9. No hay manejo de errores general ni aviso cuando una corrida falla
+- **Criticidad:** Alta
+- **Dónde:** todo el workflow; no tiene configurado ningún flujo de errores (Error Workflow en Settings está vacío).
+- **Qué pasa:** n8n guarda las corridas fallidas en Executions, pero solo las ve quien entra a mirar. Ningún aviso sale a nadie y en la tabla de pedidos no queda ninguna marca de que algo falló. Es la causa de fondo de que las fallas 1, 6 y 7 pasen sin que nadie se entere.
+- **Evidencia:** prueba del 2026-12-15. La falla de `Emitir Remito` figura en Executions, pero no llegó ningún aviso a ningún lado ni quedó señal en `pampa_pedidos_trucho`.
+- **Cómo se corregirá:** un flujo de errores que avise a Operaciones con un mensaje accionable (qué pedido, qué falló, qué hacer) y sin datos personales, y registro estructurado de cada corrida (Paso 4).
+
+### 10. El webhook responde con un eco y no con el resultado del pedido
 - **Criticidad:** Media
 - **Dónde:** `Pedido Web` y `Pedido Casilla Ventas` (`responseMode: onReceived`).
 - **Qué pasa:** el que envía el pedido recibe lo que mandó, sin saber si se procesó. Con el formulario que reintenta, esto alimenta los duplicados. Además, el eco devuelve los headers y la URL del webhook.
 - **Cómo se corregirá:** responder con un resultado explícito (aceptado, rechazado o en revisión) y sin datos internos (Pasos 2 y 4).
 
-### 10. La misma lógica está copiada en dos canales
+### 11. La misma lógica está copiada en dos canales
 - **Criticidad:** Media
 - **Dónde:** todo el flujo, en el Canal Web y en el Canal Ventas.
 - **Qué pasa:** cada arreglo hay que hacerlo dos veces y es fácil que queden distintos. No rompe nada por sí sola, pero multiplica el costo de mantenimiento.
 - **Cómo se corregirá:** subflujos compartidos con una responsabilidad cada uno, llamados desde ambos canales (Paso 2).
 
+### 12. El texto libre de `observaciones` entra al modelo sin delimitar y su respuesta se guarda sin validar
+- **Criticidad:** Media
+- **Dónde:** `Analizar Observaciones IA (Web/Ventas)` y `Actualizar Prioridad Pedido`.
+- **Qué pasa:** el campo `observaciones` va como mensaje de usuario, tal cual lo escribió el cliente, sin delimitadores ni aviso de que es un dato y no una instrucción. Lo que responda el modelo se guarda en `prioridad_ia` sin comprobar que sea `alta`, `media` o `baja`. Un texto armado a propósito podría hacer que el pedido pierda su prioridad o que alguien suba la suya. Se modera porque las instrucciones van en un mensaje `system` aparte y porque hace falta que alguien arme el ataque.
+- **Evidencia:** lectura de la configuración del nodo (2026-12-15). El comportamiento real del modelo no se pudo probar: con PED-TEST-004 la ejecución se corta antes, en `Emitir Remito`, y la clave de OpenAI es ficticia.
+- **Cómo se corregirá:** delimitar el texto del cliente como dato, validar que la respuesta sea una de las tres prioridades y usar `media` por defecto si no lo es (Paso 3). Probar con PED-TEST-004 cuando el flujo llegue a esa rama.
 
 ---
-
-
-
-## Por verificar con pruebas (todavía no confirmado)
-
-
-### B. El texto de `observaciones` entra directo al modelo y la respuesta se guarda sin validar
-- Riesgo de prompt injection: la respuesta del modelo se escribe tal cual en `prioridad_ia`.
-- **Cómo se verifica:** mandar el pedido de prueba `PED-TEST-004` y ver qué queda guardado en `prioridad_ia`.  
-
-
-### C. No hay manejo de errores general ni registro de cada corrida
-- Ya observado en la falla 1.
-- **Cómo se verifica:** medir qué queda registrado después de una falla.
-
----
-
