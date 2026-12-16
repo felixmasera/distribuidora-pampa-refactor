@@ -1,5 +1,5 @@
 {
-  "name": "Simulador-facturacion",
+  "name": "simulador-facturacion",
   "nodes": [
     {
       "parameters": {
@@ -15,7 +15,7 @@
         0
       ],
       "id": "965a5c98-049b-4a5a-8faf-cc192a114282",
-      "name": "Webhook",
+      "name": "Recibir pedido de remito",
       "webhookId": "0dacc048-36c3-4b6c-a9ca-cac32af3ba43"
     },
     {
@@ -49,7 +49,7 @@
         0
       ],
       "id": "ebbaa439-0d91-4650-be15-2b2f8f8fdd0b",
-      "name": "If"
+      "name": "¿Falla a propósito?"
     },
     {
       "parameters": {
@@ -66,7 +66,7 @@
         -112
       ],
       "id": "eb209328-2715-4f62-83f1-cc86fadfd1ee",
-      "name": "Respond to Webhook"
+      "name": "Responder caída 503"
     },
     {
       "parameters": {
@@ -83,34 +83,34 @@
         96
       ],
       "id": "9379d7a4-4ec1-42e3-9335-4d7d32750ee7",
-      "name": "Respond to Webhook1"
+      "name": "Responder número de remito"
     }
   ],
   "pinData": {},
   "connections": {
-    "Webhook": {
+    "Recibir pedido de remito": {
       "main": [
         [
           {
-            "node": "If",
+            "node": "¿Falla a propósito?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "If": {
+    "¿Falla a propósito?": {
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Responder caída 503",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Respond to Webhook1",
+            "node": "Responder número de remito",
             "type": "main",
             "index": 0
           }
@@ -124,7 +124,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "bfa8ab62-31d2-4610-b8b5-e4fe072dbde5",
+  "versionId": "09c7fb61-d85c-471c-808f-8d19c2a84dcc",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
