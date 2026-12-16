@@ -1,0 +1,267 @@
+{
+  "name": "consultar-stock",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido_id"
+            },
+            {
+              "name": "producto"
+            },
+            {
+              "name": "cantidad",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "82952ca0-1731-451b-8da1-566f3502befb",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RDMtd01oSrn9UNXE",
+          "mode": "list",
+          "cachedResultName": "pampa_stock",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/RDMtd01oSrn9UNXE"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "producto",
+              "keyValue": "={{ $json.producto }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "569b91df-71aa-4819-9d84-c59b9a5b6738",
+      "name": "Buscar producto",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b6cbdae-ec55-41fa-8d92-f8e49652e60b",
+              "name": "motivo",
+              "value": "={{ !$json.producto ? 'El producto no existe en el catálogo' : Number($json.stock_actual) < Number($('When Executed by Another Workflow').item.json.cantidad) ? 'No alcanza el stock: hay ' + $json.stock_actual + ' y el pedido pide ' + $('When Executed by Another Workflow').item.json.cantidad : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "5afd0053-ccc8-425e-a126-2e425e4bad37",
+      "name": "Revisar stock"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "34ec7cb1-84fe-4705-b3f7-beee822cfc47",
+              "leftValue": "={{ $json.motivo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "49d1deb8-b534-424d-8876-100fc8f7bd2b",
+      "name": "¿Alcanza?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "936dce56-5976-421b-ae84-07cf5070349f",
+              "name": "alcanza",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "21b4ca56-f042-4a11-a03f-f69d041d691b",
+              "name": "motivo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a78d589f-f40e-4e14-aec8-6bbbb075e6de",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "08176de3-62fd-4323-b378-1af0f44eb59d",
+              "name": "aviso",
+              "value": "={{ Number($json.stock_actual) - Number($('When Executed by Another Workflow').item.json.cantidad) < Number($json.umbral_reposicion) ? 'Ojo: con este pedido el stock queda en ' + (Number($json.stock_actual) - Number($('When Executed by Another Workflow').item.json.cantidad)) + ' (mínimo ' + $json.umbral_reposicion + '). Hay que reponer' : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "36709a52-9700-49f9-993f-71c8789e2050",
+      "name": "Stock suficiente"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f92b8508-297b-49b6-8ead-a14fdc45f452",
+              "name": "alcanza",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "6e24f9fd-8e68-4550-8ced-4511ab86e60f",
+              "name": "motivo",
+              "value": "={{ $json.motivo }}",
+              "type": "string"
+            },
+            {
+              "id": "7cd2e79c-a056-48a7-8e9d-a59004c65c81",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "468ea32c-4c16-4ee9-b0d4-1e5f499c8799",
+              "name": "aviso",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        96
+      ],
+      "id": "c0428b01-ae5a-498a-8ee4-70e10cb69848",
+      "name": "Stock insuficiente"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Buscar producto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar producto": {
+      "main": [
+        [
+          {
+            "node": "Revisar stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar stock": {
+      "main": [
+        [
+          {
+            "node": "¿Alcanza?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Alcanza?": {
+      "main": [
+        [
+          {
+            "node": "Stock suficiente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stock insuficiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "7257fe95-3c3b-4afa-8e64-e89cd59399dd",
+  "meta": {
+    "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
+  },
+  "nodeGroups": [],
+  "id": "WxGl5biZql9IszIJ",
+  "tags": []
+}
