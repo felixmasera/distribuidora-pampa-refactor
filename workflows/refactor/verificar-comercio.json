@@ -1,0 +1,251 @@
+{
+  "name": "verificar-comercio",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido_id"
+            },
+            {
+              "name": "comercio_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "405fd7dd-229c-440f-b9c8-f1db41b592ac",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "IbAprbMtSQkygS8m",
+          "mode": "list",
+          "cachedResultName": "pampa_comercios",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/IbAprbMtSQkygS8m"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "comercio_id",
+              "keyValue": "={{ $json.comercio_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bed2d291-5375-4c39-b926-84518ae83c7b",
+      "name": "Buscar comercio",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a4a5cc79-e577-4ea8-bc7e-dd6d2b440ef6",
+              "name": "motivo",
+              "value": "={{ !$json.comercio_id ? 'El comercio no existe en el sistema' : String($json.activo).toLowerCase() !== 'true' ? 'El comercio está inactivo' : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "6b16d3fb-37fa-4bab-bc29-8b5d0f619e58",
+      "name": "Revisar comercio"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1e9124ae-151a-41e4-be16-529860194b31",
+              "leftValue": "={{ $json.motivo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ec87393a-26da-44ed-a4fa-f91caa2a9d41",
+      "name": "¿Se puede atender?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5d4d9bab-a241-4c5e-859b-125444617cde",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "24757c09-1f65-4cec-9572-ca7676a62556",
+              "name": "motivo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "5f3cf107-cde6-4d14-b8b8-6fb8f5252946",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.pedido_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "7c31318a-a132-4885-88a2-04e0e809a93b",
+      "name": "Comercio válido"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10f68654-cd4c-4bb9-b385-cb34658ecf5a",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "5a2b29cc-08a4-4467-ac8e-3f0aac5ce973",
+              "name": "motivo",
+              "value": "={{ $json.motivo }}",
+              "type": "string"
+            },
+            {
+              "id": "4f34178c-3697-489c-ad57-505788d8999b",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.pedido_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        96
+      ],
+      "id": "12c9d169-79da-4cd1-9941-ac5f471011a4",
+      "name": "Comercio rechazado"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Buscar comercio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar comercio": {
+      "main": [
+        [
+          {
+            "node": "Revisar comercio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar comercio": {
+      "main": [
+        [
+          {
+            "node": "¿Se puede atender?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Se puede atender?": {
+      "main": [
+        [
+          {
+            "node": "Comercio válido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Comercio rechazado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "6be34c53-9710-4efc-ab0f-55a0d6a80c1d",
+  "meta": {
+    "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
+  },
+  "nodeGroups": [],
+  "id": "qsNwW2vXn02WodHT",
+  "tags": []
+}
