@@ -1,0 +1,221 @@
+{
+  "name": "validar-pedido",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido_id"
+            },
+            {
+              "name": "comercio_id"
+            },
+            {
+              "name": "producto"
+            },
+            {
+              "name": "observaciones"
+            },
+            {
+              "name": "cantidad",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1727be06-9e56-4510-8447-903da55d8cdd",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5cd25d08-4cdb-42d0-99df-ec501b5b2dc9",
+              "name": "motivo",
+              "value": "={{ !$json.pedido_id ? 'Falta el número de pedido' : !$json.comercio_id ? 'Falta el comercio' : !$json.producto ? 'Falta el producto' : !($json.cantidad > 0) ? 'La cantidad tiene que ser mayor a 0' : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "80974bb8-9b4d-48fd-9229-9178360f5751",
+      "name": "Revisar reglas"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "fb08582f-1a09-44ea-b290-0c453d7256fd",
+              "leftValue": "={{ $json.motivo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "50620371-4018-4542-85f5-fa36d062c5b5",
+      "name": "¿Es válido?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b477518-2887-4368-a38a-d5722c53a949",
+              "name": "valido",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "1193e545-93af-43d7-aa4a-ece389467a88",
+              "name": "motivo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "36a94ed1-0cad-4d40-b272-ac562cf1b459",
+              "name": "pedido_id",
+              "value": "={{ $json.pedido_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "905af81a-23e3-4351-8e3a-16c05a1d7cb6",
+      "name": "Pedido válido"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c108b90b-ff81-4bfb-a6b9-b8ed11e39949",
+              "name": "valido",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "c9595e13-d190-4c45-80b7-084ba38a1bb9",
+              "name": "motivo",
+              "value": "={{ $json.motivo }}",
+              "type": "string"
+            },
+            {
+              "id": "d5449ab0-c545-40b8-802c-878d1f6fdbd5",
+              "name": "pedido_id",
+              "value": "={{ $json.pedido_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        112
+      ],
+      "id": "db687f90-bb54-47a4-8560-82d065023711",
+      "name": "Pedido rechazado"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Revisar reglas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar reglas": {
+      "main": [
+        [
+          {
+            "node": "¿Es válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es válido?": {
+      "main": [
+        [
+          {
+            "node": "Pedido válido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedido rechazado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "7c144fa2-9b89-416d-bcc6-ed4984927c02",
+  "meta": {
+    "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
+  },
+  "nodeGroups": [],
+  "id": "5SvBDd8rZiVI9A2b",
+  "tags": []
+}
