@@ -62,7 +62,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        448,
+        432,
         -112
       ],
       "id": "eb209328-2715-4f62-83f1-cc86fadfd1ee",
@@ -70,8 +70,42 @@
     },
     {
       "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4cace095-b200-4065-a620-8e74c70cf4ab",
+              "leftValue": "={{ $json.numero_remito }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        656,
+        96
+      ],
+      "id": "7a4d4829-a3ca-430b-911a-de6f9b4a6b34",
+      "name": "¿Ya lo emitió?"
+    },
+    {
+      "parameters": {
         "respondWith": "json",
-        "responseBody": "={\"numero_remito\": \"R-{{ $now.toMillis() }}\"}",
+        "responseBody": "={\"numero_remito\": \"{{ $json.numero_remito }}\"}",
         "options": {
           "responseCode": 200
         }
@@ -79,11 +113,138 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        448,
-        96
+        944,
+        -16
       ],
       "id": "9379d7a4-4ec1-42e3-9335-4d7d32750ee7",
-      "name": "Responder número de remito"
+      "name": "Responder remito existente"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da8f5108-865a-4cee-9a80-33c1f753aedf",
+              "name": "pedido_id",
+              "value": "={{ $('Recibir pedido de remito').item.json.body.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "54f87531-e164-4f44-83b7-4bde75469740",
+              "name": "numero_remito",
+              "value": "=R-{{ $now.toMillis() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        944,
+        192
+      ],
+      "id": "7ec0c8be-3120-4774-b6ee-61060e2a1510",
+      "name": "Generar remito"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "9ZjTCfV4pHNaf7fN",
+          "mode": "list",
+          "cachedResultName": "pampa_remitos_simulador",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/9ZjTCfV4pHNaf7fN"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pedido_id",
+              "keyValue": "={{ $json.body.pedido_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        432,
+        96
+      ],
+      "id": "04679b53-ed2a-4041-94fd-5ab8f5faa9cb",
+      "name": "Buscar remito",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "9ZjTCfV4pHNaf7fN",
+          "mode": "list",
+          "cachedResultName": "pampa_remitos_simulador",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/9ZjTCfV4pHNaf7fN"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pedido_id": "={{ $json.pedido_id }}",
+            "numero_remito": "={{ $json.numero_remito }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "numero_remito",
+              "displayName": "numero_remito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        192
+      ],
+      "id": "72fc45fb-894b-484a-a58d-e95cb9c0f2c3",
+      "name": "Guardar remito"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"numero_remito\": \"{{ $json.numero_remito }}\"}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1360,
+        192
+      ],
+      "id": "1a7bbfb3-b077-4d55-98ad-05564e3ea194",
+      "name": "Responder remito nuevo"
     }
   ],
   "pinData": {},
@@ -110,7 +271,58 @@
         ],
         [
           {
-            "node": "Responder número de remito",
+            "node": "Buscar remito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya lo emitió?": {
+      "main": [
+        [
+          {
+            "node": "Responder remito existente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generar remito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar remito": {
+      "main": [
+        [
+          {
+            "node": "¿Ya lo emitió?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar remito": {
+      "main": [
+        [
+          {
+            "node": "Guardar remito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar remito": {
+      "main": [
+        [
+          {
+            "node": "Responder remito nuevo",
             "type": "main",
             "index": 0
           }
@@ -124,7 +336,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "09c7fb61-d85c-471c-808f-8d19c2a84dcc",
+  "versionId": "8d838a7d-7bb5-4b0a-ba82-554ce5277d05",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
