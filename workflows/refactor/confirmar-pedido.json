@@ -1,0 +1,865 @@
+{
+  "name": "confirmar-pedido",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido_id"
+            },
+            {
+              "name": "producto"
+            },
+            {
+              "name": "cantidad",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "07be2ed2-8bbf-49ed-a215-5ccd00abae77",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "pMJC1g3KorPxcfvb",
+          "mode": "list",
+          "cachedResultName": "pampa_pedidos_trucho",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/pMJC1g3KorPxcfvb"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pedido_id",
+              "keyValue": "={{ $json.pedido_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3c669842-1d62-43d5-be34-defe17abd03b",
+      "name": "Buscar pedido",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.estado === 'confirmado' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "34eac44f-4762-4205-a3fd-551e918ff0a4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ya confirmado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "932932d3-d8c9-4a35-bfe1-63c128f41502",
+                    "leftValue": "={{ $json.estado === 'registrado' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Registrado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "247e7a7c-f8a5-4b29-9a0c-830d53c8ec7d",
+                    "leftValue": "={{ $json.estado === 'remito_emitido_stock_pendiente' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pendiente"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "otro"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        400,
+        -32
+      ],
+      "id": "5f79f927-d5d0-4195-99eb-8df17bf992b1",
+      "name": "Revisar estado"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "68528ff3-3865-4afe-99f9-1b328401e4d4",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ca7c0ea8-1823-4df7-b9dd-03f9cc983d99",
+              "name": "confirmado",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "e0ec6967-f062-4cdb-9a4f-150aa5807523",
+              "name": "estado",
+              "value": "confirmado",
+              "type": "string"
+            },
+            {
+              "id": "caf4c1b3-08d9-4668-bf37-5aede07309d7",
+              "name": "motivo",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        832,
+        -384
+      ],
+      "id": "11148d4a-ae0d-4e9c-9cf6-f6603e3f0ae3",
+      "name": "Ya estaba confirmado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b270d6b5-5486-4fce-b9d6-6588fc7c2fa5",
+              "leftValue": "={{ !!$json.producto && Number($json.stock_actual) >= $('When Executed by Another Workflow').first().json.cantidad }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        880,
+        -192
+      ],
+      "id": "8e6faec5-fbc4-4361-8cb1-6295e4af7d4d",
+      "name": "¿Alcanza todavía?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RDMtd01oSrn9UNXE",
+          "mode": "list",
+          "cachedResultName": "pampa_stock",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/RDMtd01oSrn9UNXE"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "producto",
+              "keyValue": "={{ $('When Executed by Another Workflow').first().json.producto }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "stock_actual": "={{ $json.stock_actual - $('When Executed by Another Workflow').first().json.cantidad }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "stock_actual",
+              "displayName": "stock_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "umbral_reposicion",
+              "displayName": "umbral_reposicion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "unidad",
+              "displayName": "unidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        -224
+      ],
+      "id": "03a6c656-964f-4c3d-9b4e-ab32f94fbf88",
+      "name": "Descontar stock"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "08868e30-4cac-474b-89ff-0d0bfaa7eb99",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "cf5b710a-8af2-4458-9b29-ddb4c234a938",
+              "name": "confirmado",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "aec87053-c11e-486d-b52f-92092da2719c",
+              "name": "estado",
+              "value": "confirmado",
+              "type": "string"
+            },
+            {
+              "id": "7f6beda3-8e01-4c81-b972-f25797cf0a08",
+              "name": "motivo",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1680,
+        -224
+      ],
+      "id": "80cc2f92-6f48-4c36-94d7-bcf294c48cc8",
+      "name": "Pedido confirmado"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RDMtd01oSrn9UNXE",
+          "mode": "list",
+          "cachedResultName": "pampa_stock",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/RDMtd01oSrn9UNXE"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "producto",
+              "keyValue": "={{ $('When Executed by Another Workflow').first().json.producto }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        -64
+      ],
+      "id": "e527bf4c-81a0-4af0-8ff5-0db9db1e2d63",
+      "name": "Buscar producto",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "pMJC1g3KorPxcfvb",
+          "mode": "list",
+          "cachedResultName": "pampa_pedidos_trucho",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/pMJC1g3KorPxcfvb"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pedido_id",
+              "keyValue": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "confirmado"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "comercio_id",
+              "displayName": "comercio_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cantidad",
+              "displayName": "cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "observaciones",
+              "displayName": "observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prioridad_ia",
+              "displayName": "prioridad_ia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        -224
+      ],
+      "id": "8bafe3f7-98d7-4cc7-af65-cdc571f2e056",
+      "name": "Marcar confirmado"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "pMJC1g3KorPxcfvb",
+          "mode": "list",
+          "cachedResultName": "pampa_pedidos_trucho",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/pMJC1g3KorPxcfvb"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pedido_id",
+              "keyValue": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "remito_emitido_stock_pendiente"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "comercio_id",
+              "displayName": "comercio_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cantidad",
+              "displayName": "cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "observaciones",
+              "displayName": "observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prioridad_ia",
+              "displayName": "prioridad_ia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "4e21290a-39de-458b-ae3d-dc23891cd807",
+      "name": "Marcar pendiente"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "08868e30-4cac-474b-89ff-0d0bfaa7eb99",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "cf5b710a-8af2-4458-9b29-ddb4c234a938",
+              "name": "confirmado",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "aec87053-c11e-486d-b52f-92092da2719c",
+              "name": "estado",
+              "value": "remito_emitido_stock_pendiente",
+              "type": "string"
+            },
+            {
+              "id": "7f6beda3-8e01-4c81-b972-f25797cf0a08",
+              "name": "motivo",
+              "value": "El remito ya se emitió pero no alcanza el stock. No se descontó.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1680,
+        0
+      ],
+      "id": "7130491b-deb9-4420-9edc-203582abda23",
+      "name": "Stock pendiente"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "08868e30-4cac-474b-89ff-0d0bfaa7eb99",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "cf5b710a-8af2-4458-9b29-ddb4c234a938",
+              "name": "confirmado",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "aec87053-c11e-486d-b52f-92092da2719c",
+              "name": "estado",
+              "value": "remito_emitido_stock_pendiente",
+              "type": "string"
+            },
+            {
+              "id": "7f6beda3-8e01-4c81-b972-f25797cf0a08",
+              "name": "motivo",
+              "value": "Pedido ya recibido. Sigue pendiente por falta de stock.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        832,
+        128
+      ],
+      "id": "001e9705-04f1-4909-a527-20a7923168c0",
+      "name": "Sigue pendiente"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "08868e30-4cac-474b-89ff-0d0bfaa7eb99",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "cf5b710a-8af2-4458-9b29-ddb4c234a938",
+              "name": "confirmado",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "aec87053-c11e-486d-b52f-92092da2719c",
+              "name": "estado",
+              "value": "={{ $json.estado || 'no_encontrado' }}",
+              "type": "string"
+            },
+            {
+              "id": "7f6beda3-8e01-4c81-b972-f25797cf0a08",
+              "name": "motivo",
+              "value": "El pedido no existe o está en un estado que no se puede confirmar.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        832,
+        336
+      ],
+      "id": "7ae5d18d-36bf-45c8-a473-274f62d931c7",
+      "name": "No se puede confirmar"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Buscar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar pedido": {
+      "main": [
+        [
+          {
+            "node": "Revisar estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar estado": {
+      "main": [
+        [
+          {
+            "node": "Ya estaba confirmado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar producto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sigue pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No se puede confirmar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Alcanza todavía?": {
+      "main": [
+        [
+          {
+            "node": "Descontar stock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descontar stock": {
+      "main": [
+        [
+          {
+            "node": "Marcar confirmado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar producto": {
+      "main": [
+        [
+          {
+            "node": "¿Alcanza todavía?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar confirmado": {
+      "main": [
+        [
+          {
+            "node": "Pedido confirmado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar pendiente": {
+      "main": [
+        [
+          {
+            "node": "Stock pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "5b7f0845-a490-40cc-96cf-1f5eb21ffe31",
+  "meta": {
+    "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
+  },
+  "nodeGroups": [],
+  "id": "xDdTlHkqXpWcVaBA",
+  "tags": []
+}
