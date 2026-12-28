@@ -1,0 +1,121 @@
+{
+  "name": "avisar-equipo",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "tipo"
+            },
+            {
+              "name": "pedido_id"
+            },
+            {
+              "name": "producto"
+            },
+            {
+              "name": "cantidad",
+              "type": "number"
+            },
+            {
+              "name": "stock",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5b20508d-5f17-44a4-8499-ec4e447553a5",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.canal }}",
+          "mode": "name"
+        },
+        "text": "={{ $json.mensaje }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": true
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ac52ce8b-435c-4fb2-bcf5-ee0efeaf5b86",
+      "name": "Send a message",
+      "webhookId": "e62bf1ef-c07d-4c92-b24d-ae7a1f8eef0e",
+      "credentials": {
+        "slackApi": {
+          "id": "tQegJRiej2oMk0nq",
+          "name": "Slack n8n-local"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst pedido = `Pedido ${d.pedido_id} (${d.cantidad} x ${d.producto})`;\n\nconst mensajes = {\n  confirmado: `${pedido} confirmado.`,\n  stock_insuficiente: `${pedido}: no hay stock suficiente (hay ${d.stock}). No se emitió remito ni se descontó stock. Avisar al comercio o reponer.`,\n  remito_fallo: `${pedido}: no se pudo emitir el remito, así que no sale del depósito. No se descontó stock. Revisar el sistema de facturación y volver a procesarlo.`,\n  stock_pendiente: `${pedido}: el remito ya salió pero no alcanza el stock. No se descontó. Contar la mercadería antes de entregar.`,\n  pedido_trabado: `${pedido}: se cortó mientras descontaba stock. No reprocesar sin revisar si se descontó.`,\n  stock_bajo: `Reponer ${d.producto}: quedan ${d.stock} unidades.`\n};\n\nreturn [{ json: {\n  canal: d.tipo === 'confirmado' ? '#pedidos' : '#alertas-operaciones',\n  mensaje: mensajes[d.tipo] || `${pedido}: aviso de tipo desconocido (${d.tipo}). Revisar.`\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "965fc98f-c71b-409d-a7c7-9534dbeaa31d",
+      "name": "Armar mensaje"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Armar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar mensaje": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "bb1a1e2d-9dd6-41b0-bcf3-9263c528809b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
+  },
+  "nodeGroups": [],
+  "id": "xVvVwV6mtdiO9rTL",
+  "tags": []
+}
