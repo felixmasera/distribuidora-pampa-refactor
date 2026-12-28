@@ -247,7 +247,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "stock_actual": "={{ $json.stock_actual - $('When Executed by Another Workflow').first().json.cantidad }}"
+            "stock_actual": "={{ $('Buscar producto').first().json.stock_actual - $('When Executed by Another Workflow').first().json.cantidad }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -310,7 +310,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1264,
+        1312,
         -224
       ],
       "id": "03a6c656-964f-4c3d-9b4e-ab32f94fbf88",
@@ -490,7 +490,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1472,
+        1504,
         -224
       ],
       "id": "8bafe3f7-98d7-4cc7-af65-cdc571f2e056",
@@ -728,6 +728,116 @@
       ],
       "id": "7ae5d18d-36bf-45c8-a473-274f62d931c7",
       "name": "No se puede confirmar"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "pMJC1g3KorPxcfvb",
+          "mode": "list",
+          "cachedResultName": "pampa_pedidos_trucho",
+          "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/pMJC1g3KorPxcfvb"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pedido_id",
+              "keyValue": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "descontando_stock"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "comercio_id",
+              "displayName": "comercio_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cantidad",
+              "displayName": "cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "observaciones",
+              "displayName": "observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prioridad_ia",
+              "displayName": "prioridad_ia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        -224
+      ],
+      "id": "17a97e53-fe1d-4ef2-befe-89a2804326b9",
+      "name": "Marcar en proceso"
     }
   ],
   "pinData": {},
@@ -790,7 +900,7 @@
       "main": [
         [
           {
-            "node": "Descontar stock",
+            "node": "Marcar en proceso",
             "type": "main",
             "index": 0
           }
@@ -847,6 +957,17 @@
           }
         ]
       ]
+    },
+    "Marcar en proceso": {
+      "main": [
+        [
+          {
+            "node": "Descontar stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -855,7 +976,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "5b7f0845-a490-40cc-96cf-1f5eb21ffe31",
+  "versionId": "d9070824-d40e-4764-8d9e-acf2a58d3d85",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
