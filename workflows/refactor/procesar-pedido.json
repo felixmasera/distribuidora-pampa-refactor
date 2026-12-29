@@ -436,7 +436,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1552,
+        1824,
         48
       ],
       "id": "58afaaac-09fd-4b9e-bb78-e7111a172994",
@@ -476,6 +476,75 @@
       ],
       "id": "1b92631b-60cd-4c99-abdf-ec807dc89d33",
       "name": "Sin stock"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.estado_original }}",
+                    "rightValue": "registrado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "507f7ff4-7413-4a36-9680-9a4b56b2ec11"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Registrado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "eaf7bfc5-de59-43fe-ade5-4fb5381082d3",
+                    "leftValue": "={{ $json.estado_original }}",
+                    "rightValue": "remito_emitido_stock_pendiente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pendiente"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Rechazado"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1552,
+        -240
+      ],
+      "id": "4f990ca7-6440-410a-b99b-680168692a2c",
+      "name": "¿En que quedó?"
     }
   ],
   "pinData": {},
@@ -571,7 +640,7 @@
         ],
         [
           {
-            "node": "Rechazado",
+            "node": "¿En que quedó?",
             "type": "main",
             "index": 0
           }
@@ -600,6 +669,19 @@
           }
         ]
       ]
+    },
+    "¿En que quedó?": {
+      "main": [
+        [],
+        [],
+        [
+          {
+            "node": "Rechazado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -608,7 +690,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "e5be3ed0-3bbd-4c1c-8432-ec28710a7b70",
+  "versionId": "36237752-45a1-49f3-84e0-0b183dae9f8e",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
