@@ -799,17 +799,7 @@
       "name": "Marcar en proceso"
     }
   ],
-  "pinData": {
-    "When Executed by Another Workflow": [
-      {
-        "json": {
-          "pedido_id": "PED-TEST-081",
-          "producto": "Lavandina Clasica 1L",
-          "cantidad": 5
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "When Executed by Another Workflow": {
       "main": [
