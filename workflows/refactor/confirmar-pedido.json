@@ -176,7 +176,7 @@
             {
               "id": "caf4c1b3-08d9-4668-bf37-5aede07309d7",
               "name": "motivo",
-              "value": "",
+              "value": "Pedido ya recibido. Ya estaba confirmado, no se descontó de nuevo.",
               "type": "string"
             }
           ]
@@ -666,47 +666,6 @@
             {
               "id": "aec87053-c11e-486d-b52f-92092da2719c",
               "name": "estado",
-              "value": "remito_emitido_stock_pendiente",
-              "type": "string"
-            },
-            {
-              "id": "7f6beda3-8e01-4c81-b972-f25797cf0a08",
-              "name": "motivo",
-              "value": "Pedido ya recibido. Sigue pendiente por falta de stock.",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        832,
-        128
-      ],
-      "id": "001e9705-04f1-4909-a527-20a7923168c0",
-      "name": "Sigue pendiente"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "08868e30-4cac-474b-89ff-0d0bfaa7eb99",
-              "name": "pedido_id",
-              "value": "={{ $('When Executed by Another Workflow').first().json.pedido_id }}",
-              "type": "string"
-            },
-            {
-              "id": "cf5b710a-8af2-4458-9b29-ddb4c234a938",
-              "name": "confirmado",
-              "value": false,
-              "type": "boolean"
-            },
-            {
-              "id": "aec87053-c11e-486d-b52f-92092da2719c",
-              "name": "estado",
               "value": "={{ $json.estado || 'no_encontrado' }}",
               "type": "string"
             },
@@ -840,7 +799,17 @@
       "name": "Marcar en proceso"
     }
   ],
-  "pinData": {},
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "pedido_id": "PED-TEST-081",
+          "producto": "Lavandina Clasica 1L",
+          "cantidad": 5
+        }
+      }
+    ]
+  },
   "connections": {
     "When Executed by Another Workflow": {
       "main": [
@@ -882,7 +851,7 @@
         ],
         [
           {
-            "node": "Sigue pendiente",
+            "node": "Buscar producto",
             "type": "main",
             "index": 0
           }
@@ -976,7 +945,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "d9070824-d40e-4764-8d9e-acf2a58d3d85",
+  "versionId": "e95dc8fb-7cd6-4f1d-90d0-60dea59e7972",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
