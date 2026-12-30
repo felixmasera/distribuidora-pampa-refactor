@@ -87,4 +87,12 @@ Diagnóstico del workflow `distribuidora-pampa-original.json`, recibido tal cual
 - **Evidencia:** lectura de la configuración del nodo (2026-12-15). El comportamiento real del modelo no se pudo probar: con PED-TEST-004 la ejecución se corta antes, en `Emitir Remito`, y la clave de OpenAI es ficticia.
 - **Cómo se corregirá:** delimitar el texto del cliente como dato, validar que la respuesta sea una de las tres prioridades y usar `media` por defecto si no lo es (Paso 3). Probar con PED-TEST-004 cuando el flujo llegue a esa rama.
 
+### 13. Se aceptan cantidades con decimales
+- **Criticidad:** Media
+- **Dónde:** `Validar Cantidad (Web/Ventas)`, que solo controla que la cantidad sea mayor a 0.
+- **Qué pasa:** un pedido de 2.5 unidades pasa como válido. Puede terminar en un remito con una cantidad que no se puede entregar y en un stock con decimales.
+- **Evidencia:** lectura de la configuración del nodo, detectado durante el refactor (2026-12-30).
+- **Cómo se corregirá:** exigir que la cantidad sea un número entero (corregido en `validar-pedido`).
+
+
 ---
