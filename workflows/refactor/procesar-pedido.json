@@ -436,8 +436,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1824,
-        48
+        2464,
+        208
       ],
       "id": "58afaaac-09fd-4b9e-bb78-e7111a172994",
       "name": "Rechazado"
@@ -545,6 +545,324 @@
       ],
       "id": "4f990ca7-6440-410a-b99b-680168692a2c",
       "name": "¿En que quedó?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "xNvQJ0rF74viWD0d",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/xNvQJ0rF74viWD0d",
+          "cachedResultName": "registrar-pedido"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pedido_id": "={{ $('Entrada').first().json.pedido_id }}",
+            "comercio_id": "={{ $('Entrada').first().json.comercio_id }}",
+            "producto": "={{ $('Entrada').first().json.producto }}",
+            "observaciones": "={{ $('Entrada').first().json.observaciones }}",
+            "cantidad": "={{ $('Entrada').first().json.cantidad }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "comercio_id",
+              "displayName": "comercio_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "observaciones",
+              "displayName": "observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cantidad",
+              "displayName": "cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2000,
+        -528
+      ],
+      "id": "c4d6131c-7975-4383-9599-a79ebddf99e7",
+      "name": "Registrar"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a44cac6a-eace-47c4-ada3-3a65eefbde1f",
+              "leftValue": "={{ $json.registrado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2240,
+        -528
+      ],
+      "id": "fc6999da-3fe3-410a-bf53-ab120aa7f3d0",
+      "name": "¿Registrado?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "AEHQxiTZwrvLM71p",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/AEHQxiTZwrvLM71p",
+          "cachedResultName": "emitir-remito"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pedido_id": "={{ $('Entrada').first().json.pedido_id }}",
+            "comercio_id": "={{ $('Entrada').first().json.comercio_id }}",
+            "producto": "={{ $('Entrada').first().json.producto }}",
+            "cantidad": "={{ $('Entrada').first().json.cantidad }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "comercio_id",
+              "displayName": "comercio_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cantidad",
+              "displayName": "cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2512,
+        -400
+      ],
+      "id": "0540e565-0e81-40be-a9b2-9d3d568fc668",
+      "name": "Remito"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "85b26ee4-f197-4702-8a3e-b91c83221727",
+              "leftValue": "={{ $json.emitido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2720,
+        -400
+      ],
+      "id": "48a101f3-9373-4409-8b9c-5fd370adc6be",
+      "name": "¿Emitido?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7f158310-84a6-4fb3-9ea4-0ba3a65c040a",
+              "name": "pedido_id",
+              "value": "={{ $('Entrada').first().json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ff75e98c-e279-41a7-9803-3c0d2eb4738d",
+              "name": "procesado",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "2be4f8ed-7e39-4acc-9273-97c4b697ce08",
+              "name": "motivo",
+              "value": "={{ $json.motivo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3104,
+        -336
+      ],
+      "id": "e85fa5ad-ef95-41e2-88e1-c2e490ec705e",
+      "name": "Sin remito"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "xDdTlHkqXpWcVaBA",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/xDdTlHkqXpWcVaBA",
+          "cachedResultName": "confirmar-pedido"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pedido_id": "={{ $('Entrada').first().json.pedido_id }}",
+            "producto": "={{ $('Entrada').first().json.producto }}",
+            "cantidad": "={{ $('Entrada').first().json.cantidad }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cantidad",
+              "displayName": "cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3072,
+        -560
+      ],
+      "id": "28b5781f-bf8e-4230-8383-5c236dfaa0be",
+      "name": "Confirmar"
     }
   ],
   "pinData": {},
@@ -660,7 +978,13 @@
     },
     "¿Alcanza?": {
       "main": [
-        [],
+        [
+          {
+            "node": "Registrar",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Sin stock",
@@ -672,11 +996,81 @@
     },
     "¿En que quedó?": {
       "main": [
-        [],
-        [],
+        [
+          {
+            "node": "Remito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirmar",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Rechazado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar": {
+      "main": [
+        [
+          {
+            "node": "¿Registrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Registrado?": {
+      "main": [
+        [
+          {
+            "node": "Remito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remito": {
+      "main": [
+        [
+          {
+            "node": "¿Emitido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Emitido?": {
+      "main": [
+        [
+          {
+            "node": "Confirmar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin remito",
             "type": "main",
             "index": 0
           }
@@ -690,7 +1084,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "36237752-45a1-49f3-84e0-0b183dae9f8e",
+  "versionId": "9e749b92-1657-4663-beb8-c60336c1b3dc",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
