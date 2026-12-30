@@ -21,7 +21,7 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.3,
       "position": [
-        0,
+        -176,
         0
       ],
       "id": "82952ca0-1731-451b-8da1-566f3502befb",
@@ -41,7 +41,7 @@
           "conditions": [
             {
               "keyName": "producto",
-              "keyValue": "={{ $json.producto }}"
+              "keyValue": "={{ $('When Executed by Another Workflow').first().json.producto }}"
             }
           ]
         }
@@ -49,12 +49,14 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        224,
+        32,
         0
       ],
       "id": "569b91df-71aa-4819-9d84-c59b9a5b6738",
       "name": "Buscar producto",
-      "alwaysOutputData": true
+      "alwaysOutputData": true,
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -74,8 +76,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        448,
-        0
+        512,
+        -16
       ],
       "id": "5afd0053-ccc8-425e-a126-2e425e4bad37",
       "name": "Revisar stock"
@@ -147,6 +149,12 @@
               "name": "stock",
               "value": "={{ Number($json.stock_actual ?? 0) }}",
               "type": "number"
+            },
+            {
+              "id": "03fe7232-a44f-4969-bc3b-99382d63819e",
+              "name": "consultado",
+              "value": true,
+              "type": "boolean"
             }
           ]
         },
@@ -194,6 +202,12 @@
               "name": "stock",
               "value": "={{ Number($json.stock_actual ?? 0) }}",
               "type": "number"
+            },
+            {
+              "id": "6b2c10e4-40f4-4ded-a6a8-f55137f33cf4",
+              "name": "consultado",
+              "value": true,
+              "type": "boolean"
             }
           ]
         },
@@ -207,6 +221,141 @@
       ],
       "id": "c0428b01-ae5a-498a-8ee4-70e10cb69848",
       "name": "Stock insuficiente"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0b743cd3-99e6-4d1c-8021-c870ddb3fdf4",
+              "leftValue": "={{ !$json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e44e4325-5b76-4c19-860e-ac2c2189d4b8",
+      "name": "¿Respondio?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4c0b1e67-d80a-4326-a0a2-acf892dec969",
+              "leftValue": "={{ $runIndex < 3 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        416,
+        240
+      ],
+      "id": "d1119ad7-4389-4c12-811e-d3af0bfcf574",
+      "name": "¿Quedan reintentos?"
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.pow(2, $runIndex + 1) }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        224
+      ],
+      "id": "fa4dbae3-a505-481f-bd14-7bb893f34a76",
+      "name": "Esperar",
+      "webhookId": "94fe5f4f-850e-4a85-b233-1cf545acc2ea"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f92b8508-297b-49b6-8ead-a14fdc45f452",
+              "name": "alcanza",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "6e24f9fd-8e68-4550-8ced-4511ab86e60f",
+              "name": "motivo",
+              "value": "No se pudo consultar el stock después de 4 intentos",
+              "type": "string"
+            },
+            {
+              "id": "7cd2e79c-a056-48a7-8e9d-a59004c65c81",
+              "name": "pedido_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.pedido_id }}",
+              "type": "string"
+            },
+            {
+              "id": "468ea32c-4c16-4ee9-b0d4-1e5f499c8799",
+              "name": "aviso",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "667b8381-d2c4-4233-9232-598e7057fadb",
+              "name": "stock",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "05b4d59e-a533-4647-b717-8bc7c7936c43",
+              "name": "consultado",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        912,
+        352
+      ],
+      "id": "eb137dae-19fa-489b-af35-b1d8f89b4f69",
+      "name": "Sin respuesta"
     }
   ],
   "pinData": {},
@@ -226,7 +375,7 @@
       "main": [
         [
           {
-            "node": "Revisar stock",
+            "node": "¿Respondio?",
             "type": "main",
             "index": 0
           }
@@ -261,6 +410,53 @@
           }
         ]
       ]
+    },
+    "¿Respondio?": {
+      "main": [
+        [
+          {
+            "node": "Revisar stock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Quedan reintentos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Quedan reintentos?": {
+      "main": [
+        [
+          {
+            "node": "Esperar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar": {
+      "main": [
+        [
+          {
+            "node": "Buscar producto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -269,7 +465,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "2e013a19-9d7d-4e5c-a31f-900cbde97252",
+  "versionId": "f6d23746-ca07-46a7-902f-a4e9a7736105",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
