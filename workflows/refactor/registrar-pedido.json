@@ -20,6 +20,9 @@
             {
               "name": "cantidad",
               "type": "number"
+            },
+            {
+              "name": "estado"
             }
           ]
         }
@@ -50,7 +53,7 @@
             "producto": "={{ $json.producto }}",
             "cantidad": "={{ $json.cantidad }}",
             "observaciones": "={{ $json.observaciones }}",
-            "estado": "registrado"
+            "estado": "={{ $json.estado || 'registrado' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -153,7 +156,7 @@
             {
               "id": "90ab176b-34dc-4415-bf21-e95269427cbc",
               "name": "estado",
-              "value": "registrado",
+              "value": "={{ $('When Executed by Another Workflow').first().json.estado || 'registrado' }}",
               "type": "string"
             },
             {
@@ -261,7 +264,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "12c5ece8-ae1d-4115-94e3-ae0dd794b67d",
+  "versionId": "da592e06-b6a1-4588-9615-fbe61c732025",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
