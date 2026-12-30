@@ -38,12 +38,21 @@
     },
     {
       "parameters": {
+        "operation": "upsert",
         "dataTableId": {
           "__rl": true,
           "value": "pMJC1g3KorPxcfvb",
           "mode": "list",
           "cachedResultName": "pampa_pedidos_trucho",
           "cachedResultUrl": "/projects/piuK5kGypmFGWDEi/datatables/pMJC1g3KorPxcfvb"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pedido_id",
+              "keyValue": "={{ $json.pedido_id }}"
+            }
+          ]
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -264,7 +273,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "da592e06-b6a1-4588-9615-fbe61c732025",
+  "versionId": "37553ebc-bd06-41ba-b1e6-47c92408434d",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },

@@ -307,7 +307,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1296,
+        1264,
         -336
       ],
       "id": "4a69337c-3453-45ed-ac42-fabb7d18613c",
@@ -529,6 +529,31 @@
               },
               "renameOutput": true,
               "outputKey": "Pendiente"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "06cfb7bc-a271-4750-876c-8804b1df6d08",
+                    "leftValue": "={{ $json.estado_original }}",
+                    "rightValue": "stock_no_verificado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sin verificar"
             }
           ]
         },
@@ -1221,6 +1246,13 @@
         ],
         [
           {
+            "node": "Stock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Rechazado",
             "type": "main",
             "index": 0
@@ -1322,7 +1354,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "a60e5df1-e95f-4c7c-b99f-362e2273e489",
+  "versionId": "111c1ef0-a470-47ba-a82c-efa73f0bf994",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
