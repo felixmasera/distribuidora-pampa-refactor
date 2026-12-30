@@ -307,7 +307,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1328,
+        1296,
         -336
       ],
       "id": "4a69337c-3453-45ed-ac42-fabb7d18613c",
@@ -367,8 +367,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        1552,
-        -432
+        1424,
+        -576
       ],
       "id": "5fe5e606-0baa-4610-9e5e-25c18730a6db",
       "name": "Stock"
@@ -402,7 +402,7 @@
       "typeVersion": 2.4,
       "position": [
         1776,
-        -432
+        -768
       ],
       "id": "298f1bd8-9d1e-4be4-b827-28b02780e973",
       "name": "¿Alcanza?"
@@ -471,8 +471,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        2048,
-        -224
+        2032,
+        -160
       ],
       "id": "1b92631b-60cd-4c99-abdf-ec807dc89d33",
       "name": "Sin stock"
@@ -626,7 +626,7 @@
       "typeVersion": 1.4,
       "position": [
         2000,
-        -528
+        -784
       ],
       "id": "c4d6131c-7975-4383-9599-a79ebddf99e7",
       "name": "Registrar"
@@ -659,8 +659,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2240,
-        -528
+        2208,
+        -784
       ],
       "id": "fc6999da-3fe3-410a-bf53-ab120aa7f3d0",
       "name": "¿Registrado?"
@@ -798,7 +798,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        3104,
+        3072,
         -336
       ],
       "id": "e85fa5ad-ef95-41e2-88e1-c2e490ec705e",
@@ -863,6 +863,215 @@
       ],
       "id": "28b5781f-bf8e-4230-8383-5c236dfaa0be",
       "name": "Confirmar"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8a3fa880-ee19-4750-a557-f82b3eee9903",
+              "leftValue": "={{ $json.consultado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1600,
+        -576
+      ],
+      "id": "aa2c74d0-1082-4620-b5c0-f3641d47e569",
+      "name": "¿Se pudo consultar?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "xNvQJ0rF74viWD0d",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/xNvQJ0rF74viWD0d",
+          "cachedResultName": "registrar-pedido"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pedido_id": "={{ $('Entrada').first().json.pedido_id }}",
+            "comercio_id": "={{ $('Entrada').first().json.comercio_id }}",
+            "producto": "={{ $('Entrada').first().json.producto }}",
+            "observaciones": "={{ $('Entrada').first().json.observaciones }}",
+            "cantidad": "={{ $('Entrada').first().json.cantidad }}",
+            "estado": "stock_no_verificado"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "comercio_id",
+              "displayName": "comercio_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "observaciones",
+              "displayName": "observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cantidad",
+              "displayName": "cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1760,
+        -432
+      ],
+      "id": "888a6082-db8d-4e0f-86ab-7726f51da530",
+      "name": "Registrar sin verificar"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "xVvVwV6mtdiO9rTL",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/xVvVwV6mtdiO9rTL",
+          "cachedResultName": "avisar-equipo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "stock_no_verificado",
+            "pedido_id": "={{ $('Entrada').first().json.pedido_id }}",
+            "producto": "={{ $('Entrada').first().json.producto }}",
+            "cantidad": "={{ $('Entrada').first().json.cantidad }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "pedido_id",
+              "displayName": "pedido_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cantidad",
+              "displayName": "cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1968,
+        -432
+      ],
+      "id": "9fbdda85-1890-46f6-9f9d-762394581a52",
+      "name": "Avisar sin verificar"
     }
   ],
   "pinData": {},
@@ -969,7 +1178,7 @@
       "main": [
         [
           {
-            "node": "¿Alcanza?",
+            "node": "¿Se pudo consultar?",
             "type": "main",
             "index": 0
           }
@@ -1076,6 +1285,35 @@
           }
         ]
       ]
+    },
+    "¿Se pudo consultar?": {
+      "main": [
+        [
+          {
+            "node": "¿Alcanza?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar sin verificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar sin verificar": {
+      "main": [
+        [
+          {
+            "node": "Avisar sin verificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1084,7 +1322,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "9e749b92-1657-4663-beb8-c60336c1b3dc",
+  "versionId": "a60e5df1-e95f-4c7c-b99f-362e2273e489",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },

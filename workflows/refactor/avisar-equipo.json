@@ -67,7 +67,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const d = $input.first().json;\nconst pedido = `Pedido ${d.pedido_id} (${d.cantidad} x ${d.producto})`;\n\nconst mensajes = {\n  confirmado: `${pedido} confirmado.`,\n  stock_insuficiente: `${pedido}: no hay stock suficiente (hay ${d.stock}). No se emitió remito ni se descontó stock. Avisar al comercio o reponer.`,\n  remito_fallo: `${pedido}: no se pudo emitir el remito, así que no sale del depósito. No se descontó stock. Revisar el sistema de facturación y volver a procesarlo.`,\n  stock_pendiente: `${pedido}: el remito ya salió pero no alcanza el stock. No se descontó. Contar la mercadería antes de entregar.`,\n  pedido_trabado: `${pedido}: se cortó mientras descontaba stock. No reprocesar sin revisar si se descontó.`,\n  stock_bajo: `Reponer ${d.producto}: quedan ${d.stock} unidades.`\n};\n\nreturn [{ json: {\n  canal: d.tipo === 'confirmado' ? '#pedidos' : '#alertas-operaciones',\n  mensaje: mensajes[d.tipo] || `${pedido}: aviso de tipo desconocido (${d.tipo}). Revisar.`\n} }];"
+        "jsCode": "const d = $input.first().json;\nconst pedido = `Pedido ${d.pedido_id} (${d.cantidad} x ${d.producto})`;\n\nconst mensajes = {\n  confirmado: `${pedido} confirmado.`,\n  stock_insuficiente: `${pedido}: no hay stock suficiente (hay ${d.stock}). No se emitió remito ni se descontó stock. Avisar al comercio o reponer.`,\n  remito_fallo: `${pedido}: no se pudo emitir el remito, así que no sale del depósito. No se descontó stock. Revisar el sistema de facturación y volver a procesarlo.`,\n  stock_pendiente: `${pedido}: el remito ya salió pero no alcanza el stock. No se descontó. Contar la mercadería antes de entregar.`,\n  pedido_trabado: `${pedido}: se cortó mientras descontaba stock. No reprocesar sin revisar si se descontó.`,\n  stock_no_verificado: `${pedido}: no se pudo consultar el stock. El pedido quedó guardado, sin remito y sin descontar nada. Revisar la tabla de stock y volver a enviar el pedido.`,\n  stock_bajo: `Reponer ${d.producto}: quedan ${d.stock} unidades.`\n};\n\nreturn [{ json: {\n  canal: d.tipo === 'confirmado' ? '#pedidos' : '#alertas-operaciones',\n  mensaje: mensajes[d.tipo] || `${pedido}: aviso de tipo desconocido (${d.tipo}). Revisar.`\n} }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -110,7 +110,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "bb1a1e2d-9dd6-41b0-bcf3-9263c528809b",
+  "versionId": "2c44df9e-1a3e-4ab2-ad2c-3b61dd438216",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
