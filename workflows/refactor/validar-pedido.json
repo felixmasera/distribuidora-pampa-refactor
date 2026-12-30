@@ -40,7 +40,7 @@
             {
               "id": "5cd25d08-4cdb-42d0-99df-ec501b5b2dc9",
               "name": "motivo",
-              "value": "={{ !$json.pedido_id ? 'Falta el número de pedido' : !$json.comercio_id ? 'Falta el comercio' : !$json.producto ? 'Falta el producto' : !($json.cantidad > 0) ? 'La cantidad tiene que ser mayor a 0' : '' }}",
+              "value": "={{ !$json.pedido_id ? 'Falta el número de pedido' : !$json.comercio_id ? 'Falta el comercio' : !$json.producto ? 'Falta el producto' : !($json.cantidad > 0) ? 'La cantidad tiene que ser mayor a 0' : !Number.isInteger($json.cantidad) ? 'La cantidad tiene que ser un número entero' : '' }}",
               "type": "string"
             }
           ]
@@ -211,7 +211,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "7c144fa2-9b89-416d-bcc6-ed4984927c02",
+  "versionId": "31dfbdde-c065-463a-8026-bb600adddafb",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
