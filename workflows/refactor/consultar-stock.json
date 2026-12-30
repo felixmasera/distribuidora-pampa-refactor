@@ -141,6 +141,12 @@
               "name": "aviso",
               "value": "={{ Number($json.stock_actual) - Number($('When Executed by Another Workflow').item.json.cantidad) < Number($json.umbral_reposicion) ? 'Ojo: con este pedido el stock queda en ' + (Number($json.stock_actual) - Number($('When Executed by Another Workflow').item.json.cantidad)) + ' (mínimo ' + $json.umbral_reposicion + '). Hay que reponer' : '' }}",
               "type": "string"
+            },
+            {
+              "id": "860e0b44-9501-4ddd-8d7c-c16ad0f5a75b",
+              "name": "stock",
+              "value": "={{ Number($json.stock_actual ?? 0) }}",
+              "type": "number"
             }
           ]
         },
@@ -182,6 +188,12 @@
               "name": "aviso",
               "value": "",
               "type": "string"
+            },
+            {
+              "id": "667b8381-d2c4-4233-9232-598e7057fadb",
+              "name": "stock",
+              "value": "={{ Number($json.stock_actual ?? 0) }}",
+              "type": "number"
             }
           ]
         },
@@ -257,7 +269,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "7257fe95-3c3b-4afa-8e64-e89cd59399dd",
+  "versionId": "2e013a19-9d7d-4e5c-a31f-900cbde97252",
   "meta": {
     "instanceId": "7140238ffb504cfcd967cc02a08ff7885a4bc36f602904bbe838f4b2a621931b"
   },
